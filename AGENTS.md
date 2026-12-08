@@ -61,6 +61,11 @@
 - Prefer the `@Service` decorator over `@Injectable({providedIn: 'root'})` for new singleton services (Angular v22+)
 - Use the `inject()` function instead of constructor injection
 
+## Package installs
+
+- Only install package versions that are at least 7 days old. `.npmrc` sets `min-release-age=7` for npm.
+- Do not turn this off to get a fix faster. If no patched version is old enough yet, use an override to an older patched version, or wait.
+
 ## Shared release and CI rules
 
 - Public support and security contact: `screamcode@gmail.com`. Keep in-app contact details, portal policies and App Store metadata consistent.
