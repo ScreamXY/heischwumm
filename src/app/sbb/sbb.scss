@@ -11,3 +11,9 @@
   overflow: auto;
   padding: 16px;
 }
+
+label {
+  display: grid;
+  grid-template-columns: 3em 1fr;
+  margin-bottom: 4px;
+}

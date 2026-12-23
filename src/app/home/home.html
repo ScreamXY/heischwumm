@@ -1,19 +1,20 @@
 <div class="header">
   <h1 class="title">Heischwumm</h1>
-  <button class="refresh" type="button" aria-label="Daten neu laden" (click)="reload()">
+  <button class="refresh" type="button" (click)="reload()">
     <svg class="refresh-icon" viewBox="0 0 24 24" aria-hidden="true">
       <path
         fill="currentColor"
         d="M12 6v3l4-4-4-4v3c-4.42 0-8 3.58-8 8 0 1.57.46 3.03 1.24 4.26L6.7 14.8c-.45-.83-.7-1.79-.7-2.8 0-3.31 2.69-6 6-6zm6.76 1.74L17.3 9.2c.44.84.7 1.79.7 2.8 0 3.31-2.69 6-6 6v-3l-4 4 4 4v-3c4.42 0 8-3.58 8-8 0-1.57-.46-3.03-1.24-4.26z"
       />
     </svg>
+    <span class="visually-hidden">Daten neu laden, automatisch in</span>
     {{ timeCounter() }}
   </button>
 </div>
 <div class="board">
   <div class="board-column">
     <div class="container sbb sbb-thun">
-      <h3>Thun</h3>
+      <h2>Thun</h2>
       @if (thun.isLoading()) {
         <app-progress-spinner />
       } @else if (thun.hasValue()) {
@@ -24,7 +25,7 @@
     </div>
 
     <div class="container sbb">
-      <h3>Muri</h3>
+      <h2>Muri</h2>
       @if (muri.isLoading()) {
         <app-progress-spinner />
       } @else if (muri.hasValue()) {
@@ -38,8 +39,10 @@
   <div class="board-column board-column-right">
     <div class="container weather">
       @let weatherInfo = weather.hasValue() ? weather.value() : null;
-      <h3>Luft {{ weatherInfo?.name }}</h3>
-      <h4>{{ weatherInfo?.description }}</h4>
+      <h2>Luft {{ weatherInfo?.name }}</h2>
+      @if (weatherInfo?.description; as description) {
+        <p class="weather-description">{{ description }}</p>
+      }
       @if (weatherInfo?.icon; as icon) {
         <img
           class="weather-icon"
@@ -82,7 +85,7 @@
     </div>
 
     <div class="container aare">
-      <h3>Wasser Aare</h3>
+      <h2>Wasser Aare</h2>
       @if (aare.isLoading()) {
         <app-progress-spinner />
       } @else if (aare.hasValue()) {

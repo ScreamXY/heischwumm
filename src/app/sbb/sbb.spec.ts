@@ -24,12 +24,16 @@ describe('Sbb', () => {
     httpMock.verify();
   });
 
-  function type(placeholder: string, value: string): void {
-    const input = (fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>(
-      `input[placeholder="${placeholder}"]`,
-    );
+  function findInput(label: string): HTMLInputElement | null {
+    const labels = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('label'));
+    const match = labels.find((element) => element.textContent?.trim() === label);
+    return match?.querySelector('input') ?? null;
+  }
+
+  function type(label: string, value: string): void {
+    const input = findInput(label);
     if (!input) {
-      throw new Error(`No input with placeholder ${placeholder}`);
+      throw new Error(`No input with label ${label}`);
     }
     input.value = value;
     input.dispatchEvent(new Event('input'));
@@ -39,8 +43,8 @@ describe('Sbb', () => {
     fixture.detectChanges();
     const element = fixture.nativeElement as HTMLElement;
 
-    expect(element.querySelector('input[placeholder="Von"]')).not.toBeNull();
-    expect(element.querySelector('input[placeholder="Nach"]')).not.toBeNull();
+    expect(findInput('Von')).not.toBeNull();
+    expect(findInput('Nach')).not.toBeNull();
     expect(element.querySelector('h2')).toBeNull();
     expect(element.querySelector('app-progress-spinner')).toBeNull();
 

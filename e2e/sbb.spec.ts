@@ -9,8 +9,8 @@ test.beforeEach(async ({ page }) => {
 test('searches connections between two stations', async ({ page }) => {
   await page.goto('/#/sbb');
 
-  await page.getByPlaceholder('Von').fill('Bern');
-  await page.getByPlaceholder('Nach').fill('Thun');
+  await page.getByLabel('Von').fill('Bern');
+  await page.getByLabel('Nach').fill('Thun');
 
   await expect(page.locator('h2')).toHaveText('Bern - Thun');
   await expect(page.locator('app-connection')).toContainText('Bern - Thun');
@@ -26,7 +26,7 @@ test('does not search while a field is empty', async ({ page }) => {
   });
   await page.goto('/#/sbb');
 
-  await page.getByPlaceholder('Von').fill('Bern');
+  await page.getByLabel('Von').fill('Bern');
   await page.waitForTimeout(800);
 
   expect(connectionRequests).toBe(0);

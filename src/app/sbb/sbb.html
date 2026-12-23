@@ -1,6 +1,6 @@
 <div class="sbb-page">
-  <input type="text" [(ngModel)]="from" placeholder="Von" />
-  <input type="text" [(ngModel)]="to" placeholder="Nach" />
+  <label>Von <input type="text" [(ngModel)]="from" /></label>
+  <label>Nach <input type="text" [(ngModel)]="to" /></label>
 
   @if (from() && to()) {
     <h2>{{ from() }} - {{ to() }}</h2>

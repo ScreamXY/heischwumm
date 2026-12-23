@@ -8,6 +8,7 @@ import { Component, computed, input } from '@angular/core';
   selector: 'app-progress-spinner',
   templateUrl: './progress-spinner.html',
   styleUrl: './progress-spinner.scss',
+  host: { role: 'progressbar', 'aria-label': 'Daten werden geladen' },
 })
 export class ProgressSpinner {
   public readonly diameter = input(80);
