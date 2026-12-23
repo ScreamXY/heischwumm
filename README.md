@@ -24,6 +24,9 @@ npm run format        # Prettier (format:check only checks)
 npm run build         # production build
 ```
 
+The end-to-end tests start their own server on port 4200 and stop with an error
+if the port is taken. Use another port with `E2E_PORT=4300 npm run e2e`.
+
 ## CI & Deployment
 
 The [CI workflow](.github/workflows/ci.yml) runs the type check, lint, format

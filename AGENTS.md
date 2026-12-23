@@ -2,6 +2,8 @@
 
 - Angular dashboard deployed at `/heischwumm/`. Preserve the base href and existing hash routes.
 - Use the Node version in `.nvmrc` (via mise if needed), `npm ci`, `npx tsc -b`, `npm run lint`, `npm run format:check`, `npm test`, and `npm run build`.
+- The live site is built with `npm run build -- --base-href /heischwumm/`. A plain build and the dev server use `/`, so check asset paths with the live command.
+- The e2e tests start their own server on port 4200. If the port is taken, run `E2E_PORT=4300 npm run e2e`.
 - Keep unit tests deterministic and mock external transport/weather services. Browser tests run against the local app.
 - Use standalone components, signals, strict TypeScript and accessible responsive layouts. Preserve source attribution and stale/error states.
 
