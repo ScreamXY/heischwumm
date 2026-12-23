@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 
 import { SbbConnection, SbbConnectionsResponse } from '../../services/sbb.service';
 import { epochSecondsToMilliseconds } from '../../shared/time';
@@ -22,7 +22,6 @@ interface ConnectionView {
   imports: [DatePipe],
   templateUrl: './connection.html',
   styleUrl: './connection.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Connection {
   public readonly connectionData = input<SbbConnectionsResponse | null>(null);

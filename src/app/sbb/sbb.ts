@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { debounceTime } from 'rxjs';
@@ -14,7 +14,6 @@ const SEARCH_DEBOUNCE_MS = 500;
   imports: [FormsModule, Connection, ProgressSpinner],
   templateUrl: './sbb.html',
   styleUrl: './sbb.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Sbb {
   private readonly sbbService = inject(SbbService);

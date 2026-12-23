@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 
 /**
  * Visual stand-in for the AngularJS Material indeterminate
@@ -8,7 +8,6 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
   selector: 'app-progress-spinner',
   templateUrl: './progress-spinner.html',
   styleUrl: './progress-spinner.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProgressSpinner {
   public readonly diameter = input(80);
