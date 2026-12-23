@@ -1,10 +1,14 @@
 $line-color: #074976;
 
+// Below this width the two columns no longer fit next to each other.
+$two-columns: 768px;
+
 // The flex values mirror the AngularJS Material layout attributes the
-// original app used, so the rendering is identical.
+// original app used. Phones get one column without the line.
 :host {
   display: block;
-  height: 100%;
+  position: relative;
+  min-height: 100%;
 }
 
 .header {
@@ -40,7 +44,11 @@ $line-color: #074976;
 .board {
   display: flex;
   box-sizing: border-box;
-  height: calc(100vh - 100px);
+  min-height: calc(100vh - 100px);
+
+  @media (width < $two-columns) {
+    flex-direction: column;
+  }
 }
 
 .board-column {
@@ -48,23 +56,34 @@ $line-color: #074976;
   flex-direction: column;
   flex: 1 1 50%;
   max-width: 50%;
-  max-height: 100%;
+  gap: 50px;
   box-sizing: border-box;
   padding: 16px;
-  height: 100%;
+
+  @media (width < $two-columns) {
+    flex: none;
+    gap: 16px;
+    max-width: 100%;
+  }
 }
 
 .board-column-right {
-  position: relative;
+  gap: 16px;
+
+  @media (width < $two-columns) {
+    padding-top: 0;
+  }
 }
 
 .container {
   display: flex;
   flex-direction: column;
+  align-self: center;
   box-sizing: border-box;
   // Only the background is see-through, so the text keeps enough contrast.
   background: rgb(255 255 255 / 70%);
   width: 300px;
+  max-width: 100%;
   padding: 16px;
 
   h2 {
@@ -72,16 +91,8 @@ $line-color: #074976;
   }
 }
 
-.sbb {
-  align-self: center;
-}
-
-.sbb-thun {
-  margin-bottom: 50px;
-}
-
 .weather {
-  align-self: center;
+  position: relative;
 }
 
 .weather-description {
@@ -93,15 +104,13 @@ $line-color: #074976;
   height: 50px;
   width: 50px;
   position: absolute;
-  left: 60%;
-  top: 30px;
+  right: 36px;
+  top: 14px;
 }
 
 .aare {
-  position: absolute;
-  bottom: 20px;
-  left: 50%;
-  transform: translate(-50%, 0);
+  margin-top: auto;
+  margin-bottom: 4px;
 }
 
 .data-row {
@@ -136,9 +145,18 @@ $line-color: #074976;
   }
 }
 
+.line {
+  // Keeps the line left of the card texts, which start at 25% - 134px.
+  --line-left: min(14%, 25% - 164px);
+
+  @media (width < $two-columns) {
+    display: none;
+  }
+}
+
 .line-upper {
   position: absolute;
-  left: 14%;
+  left: var(--line-left);
   top: 0;
   height: 116px;
   border-left: 5px solid $line-color;
@@ -146,7 +164,7 @@ $line-color: #074976;
 
 .line-dot-upper {
   position: absolute;
-  left: calc(14% - 18px);
+  left: calc(var(--line-left) - 18px);
   top: 116px;
   border-radius: 50%;
   background-color: $line-color;
@@ -156,7 +174,7 @@ $line-color: #074976;
 
 .line-middle {
   position: absolute;
-  left: 14%;
+  left: var(--line-left);
   top: 147px;
   height: 155px;
   border-left: 5px dotted $line-color;
@@ -164,7 +182,7 @@ $line-color: #074976;
 
 .line-dot-lower {
   position: absolute;
-  left: calc(14% - 18px);
+  left: calc(var(--line-left) - 18px);
   top: 304px;
   border-radius: 50%;
   background-color: $line-color;
@@ -174,8 +192,8 @@ $line-color: #074976;
 
 .line-lower {
   position: absolute;
-  left: 14%;
+  left: var(--line-left);
   top: 343px;
-  height: calc(100vh - 343px);
+  bottom: 0;
   border-left: 5px solid $line-color;
 }

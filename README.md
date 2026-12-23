@@ -4,7 +4,8 @@ A small dashboard for deciding whether to swim home: SBB connections from
 Gümligen, the weather in Bern and the current Aare water temperature and flow.
 
 Originally written in AngularJS 1.5 (2016), rewritten in Angular 22 with
-standalone components, signals and `httpResource` — the design is unchanged.
+standalone components, signals and `httpResource`. The design is unchanged on wide
+screens; phones get one column.
 
 ## Development
 

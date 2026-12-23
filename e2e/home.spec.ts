@@ -104,3 +104,36 @@ test('shows spinners while the data is loading', async ({ page }) => {
 
   await expect(page.locator('app-progress-spinner').first()).toBeVisible();
 });
+
+for (const viewport of [
+  { width: 320, height: 640 },
+  { width: 844, height: 390 },
+]) {
+  test(`shows all cards without overlap at ${viewport.width}x${viewport.height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    await page.goto('/');
+    await expect(page.locator('.container.aare')).toContainText('16.1°C');
+    await expect(page.locator('app-progress-spinner')).toHaveCount(0);
+
+    const boxes = await page
+      .locator('.container')
+      .evaluateAll((cards) =>
+        cards.map((card) => card.getBoundingClientRect().toJSON() as DOMRect),
+      );
+    expect(boxes).toHaveLength(4);
+    for (const [index, box] of boxes.entries()) {
+      expect(box.left).toBeGreaterThanOrEqual(0);
+      expect(box.right).toBeLessThanOrEqual(viewport.width);
+      for (const other of boxes.slice(index + 1)) {
+        const overlaps =
+          box.left < other.right &&
+          other.left < box.right &&
+          box.top < other.bottom &&
+          other.top < box.bottom;
+        expect(overlaps).toBe(false);
+      }
+    }
+  });
+}
