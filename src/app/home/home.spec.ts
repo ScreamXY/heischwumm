@@ -45,6 +45,7 @@ describe('Home', () => {
   });
 
   afterEach(() => {
+    vi.restoreAllMocks();
     vi.useRealTimers();
   });
 
@@ -210,5 +211,48 @@ describe('Home', () => {
 
     await flushAllRequests();
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Gümligen - Thun');
+  });
+
+  it('reloads on the next tick when the timers were slowed down in the background', async () => {
+    fixture.detectChanges();
+    await flushAllRequests();
+
+    vi.setSystemTime(Date.now() + 3_600_000);
+    vi.advanceTimersByTime(1_000);
+    fixture.detectChanges();
+
+    await flushAllRequests();
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('5:00');
+  });
+
+  it('restarts the countdown when the system clock is set back', async () => {
+    fixture.detectChanges();
+    await flushAllRequests();
+
+    vi.setSystemTime(Date.now() - 3_600_000);
+    vi.advanceTimersByTime(1_000);
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('5:00');
+
+    vi.advanceTimersByTime(300_000);
+    fixture.detectChanges();
+    await flushAllRequests();
+  });
+
+  it('waits with the reload while the page is hidden', async () => {
+    fixture.detectChanges();
+    await flushAllRequests();
+    const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+
+    vi.advanceTimersByTime(400_000);
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('0:00');
+    httpMock.verify();
+
+    hidden.mockRestore();
+    vi.advanceTimersByTime(1_000);
+    fixture.detectChanges();
+    await flushAllRequests();
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('5:00');
   });
 });

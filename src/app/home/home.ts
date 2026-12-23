@@ -1,4 +1,4 @@
-import { DatePipe } from '@angular/common';
+import { DatePipe, DOCUMENT } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { interval } from 'rxjs';
@@ -25,6 +25,7 @@ const TICK_INTERVAL_MS = 1000;
   styleUrl: './home.scss',
 })
 export class Home {
+  private readonly document = inject(DOCUMENT);
   private readonly aareService = inject(AareService);
   private readonly weatherService = inject(WeatherService);
   private readonly sbbService = inject(SbbService);
@@ -39,6 +40,8 @@ export class Home {
 
   public readonly legalLinks = LEGAL_LINKS;
 
+  /** Epoch milliseconds. */
+  private lastReload = Date.now();
   private readonly secondsElapsed = signal(0);
 
   public readonly timeCounter = computed(() => {
@@ -55,6 +58,7 @@ export class Home {
   }
 
   public reload(): void {
+    this.lastReload = Date.now();
     this.secondsElapsed.set(0);
     this.aare.reload();
     this.weather.reload();
@@ -62,11 +66,17 @@ export class Home {
     this.muri.reload();
   }
 
+  // Browsers slow down timers in hidden tabs, so the elapsed time comes from the
+  // clock and not from the number of ticks. A hidden tab reloads once it is visible.
   private tick(): void {
-    if (this.secondsElapsed() >= RELOAD_INTERVAL_SECONDS) {
+    const now = Date.now();
+    // Starts again from now if the system clock was set back.
+    this.lastReload = Math.min(this.lastReload, now);
+    const elapsed = Math.round((now - this.lastReload) / 1000);
+    if (elapsed >= RELOAD_INTERVAL_SECONDS && !this.document.hidden) {
       this.reload();
     } else {
-      this.secondsElapsed.update((seconds) => seconds + 1);
+      this.secondsElapsed.set(Math.min(elapsed, RELOAD_INTERVAL_SECONDS));
     }
   }
 }
