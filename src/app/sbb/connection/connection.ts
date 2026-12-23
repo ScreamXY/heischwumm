@@ -24,10 +24,10 @@ interface ConnectionView {
   styleUrl: './connection.scss',
 })
 export class Connection {
-  public readonly connectionData = input<SbbConnectionsResponse | null>(null);
+  public readonly connectionData = input.required<SbbConnectionsResponse>();
 
   public readonly connections = computed<ConnectionView[]>(() =>
-    (this.connectionData()?.connections ?? []).map(toConnectionView),
+    (this.connectionData().connections ?? []).map(toConnectionView),
   );
 }
 

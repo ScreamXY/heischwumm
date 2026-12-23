@@ -18,6 +18,8 @@
         <app-progress-spinner />
       } @else if (thun.hasValue()) {
         <app-connection [connectionData]="thun.value()" />
+      } @else if (thun.error()) {
+        <app-load-error />
       }
     </div>
 
@@ -27,6 +29,8 @@
         <app-progress-spinner />
       } @else if (muri.hasValue()) {
         <app-connection [connectionData]="muri.value()" />
+      } @else if (muri.error()) {
+        <app-load-error />
       }
     </div>
   </div>
@@ -45,7 +49,7 @@
       }
       @if (weather.isLoading()) {
         <app-progress-spinner />
-      } @else {
+      } @else if (weatherInfo) {
         <div class="data-row">
           <div class="data-labels">
             <div>Sonnenaufgang:</div>
@@ -58,16 +62,18 @@
             <div>Wind:</div>
           </div>
           <div class="data-values">
-            <div>{{ weatherInfo?.sunrise | date: 'HH:mm' }}</div>
-            <div>{{ weatherInfo?.sunset | date: 'HH:mm' }}</div>
-            <div>{{ weatherInfo?.temperature }}°C</div>
-            <div>{{ weatherInfo?.temperatureMax }}°C</div>
-            <div>{{ weatherInfo?.temperatureMin }}°C</div>
-            <div>{{ weatherInfo?.pressure }} hPa</div>
-            <div>{{ weatherInfo?.humidity }}%</div>
-            <div>{{ weatherInfo?.windSpeed }} km/h</div>
+            <div>{{ (weatherInfo.sunrise | date: 'HH:mm') ?? '–' }}</div>
+            <div>{{ (weatherInfo.sunset | date: 'HH:mm') ?? '–' }}</div>
+            <div>{{ weatherInfo.temperature ?? '–' }}°C</div>
+            <div>{{ weatherInfo.temperatureMax ?? '–' }}°C</div>
+            <div>{{ weatherInfo.temperatureMin ?? '–' }}°C</div>
+            <div>{{ weatherInfo.pressure ?? '–' }} hPa</div>
+            <div>{{ weatherInfo.humidity ?? '–' }}%</div>
+            <div>{{ weatherInfo.windSpeed ?? '–' }} km/h</div>
           </div>
         </div>
+      } @else if (weather.error()) {
+        <app-load-error />
       }
       <div class="attribution">
         Daten:
@@ -89,12 +95,14 @@
             <div>Wassermenge:</div>
           </div>
           <div class="data-values">
-            <div>{{ aareInfo.timestamp | date: 'dd.MM.yyyy' }}</div>
-            <div>{{ aareInfo.timestamp | date: 'HH:mm' }}</div>
-            <div>{{ aareInfo.temperature }}°C</div>
-            <div>{{ aareInfo.flow }} m<sup>3</sup>/s</div>
+            <div>{{ (aareInfo.timestamp | date: 'dd.MM.yyyy') ?? '–' }}</div>
+            <div>{{ (aareInfo.timestamp | date: 'HH:mm') ?? '–' }}</div>
+            <div>{{ aareInfo.temperature ?? '–' }}°C</div>
+            <div>{{ aareInfo.flow ?? '–' }} m<sup>3</sup>/s</div>
           </div>
         </div>
+      } @else if (aare.error()) {
+        <app-load-error />
       }
       <div class="attribution">
         Daten:

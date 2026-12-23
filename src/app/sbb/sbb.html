@@ -10,5 +10,7 @@
     <app-progress-spinner [diameter]="150" />
   } @else if (connections.hasValue()) {
     <app-connection [connectionData]="connections.value()" />
+  } @else if (connections.error()) {
+    <app-load-error />
   }
 </div>

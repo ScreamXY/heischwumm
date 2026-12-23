@@ -107,4 +107,22 @@ describe('Sbb', () => {
     httpMock.expectNone((req) => req.url === CONNECTIONS_URL);
     expect((fixture.nativeElement as HTMLElement).querySelector('h2')).toBeNull();
   });
+
+  it('shows an error when the search fails', async () => {
+    fixture.detectChanges();
+    type('Von', 'Bern');
+    type('Nach', 'Thun');
+    fixture.detectChanges();
+    vi.advanceTimersByTime(500);
+    TestBed.tick();
+
+    httpMock
+      .expectOne((req) => req.url === CONNECTIONS_URL)
+      .flush('failed', { status: 500, statusText: 'Server Error' });
+    await vi.advanceTimersByTimeAsync(0);
+    fixture.detectChanges();
+
+    const alert = (fixture.nativeElement as HTMLElement).querySelector('[role="alert"]');
+    expect(alert?.textContent).toContain('Die Daten konnten nicht geladen werden.');
+  });
 });

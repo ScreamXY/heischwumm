@@ -55,9 +55,12 @@ describe('Connection', () => {
     fixture = TestBed.createComponent(Connection);
   });
 
-  it('renders nothing without data', async () => {
+  it('says so when no connections were found', async () => {
+    fixture.componentRef.setInput('connectionData', { connections: [] });
     await fixture.whenStable();
-    expect((fixture.nativeElement as HTMLElement).textContent?.trim()).toBe('');
+    expect((fixture.nativeElement as HTMLElement).textContent?.trim()).toBe(
+      'Keine Verbindungen gefunden.',
+    );
   });
 
   it('renders the station names and the column headers only for the first connection', async () => {
@@ -108,9 +111,5 @@ describe('Connection', () => {
         arrivalPlatform: '4',
       },
     ]);
-  });
-
-  it('maps missing connection data to an empty list', () => {
-    expect(fixture.componentInstance.connections()).toEqual([]);
   });
 });

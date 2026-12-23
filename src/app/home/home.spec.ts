@@ -255,4 +255,36 @@ describe('Home', () => {
     await flushAllRequests();
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('5:00');
   });
+
+  it('shows an error in every card when the requests fail and recovers on reload', async () => {
+    fixture.detectChanges();
+    TestBed.tick();
+    httpMock
+      .match(() => true)
+      .forEach((request) => request.flush('failed', { status: 500, statusText: 'Server Error' }));
+    await settle();
+    const element = fixture.nativeElement as HTMLElement;
+
+    expect(element.querySelectorAll('.container [role="alert"]')).toHaveLength(4);
+    expect(element.textContent).not.toContain('°C');
+
+    element.querySelector<HTMLElement>('button.refresh')?.click();
+    await flushAllRequests();
+    expect(element.querySelectorAll('[role="alert"]')).toHaveLength(0);
+    expect(element.textContent).toContain('16.1°C');
+  });
+
+  it('shows a dash for every missing weather and Aare value', async () => {
+    fixture.detectChanges();
+    TestBed.tick();
+    httpMock.match(() => true).forEach((request) => request.flush({}));
+    await settle();
+    const values = (selector: string): string[] =>
+      Array.from(
+        (fixture.nativeElement as HTMLElement).querySelectorAll(`${selector} .data-values > div`),
+      ).map((value) => value.textContent?.trim() ?? '');
+
+    expect(values('.weather')).toEqual(['–', '–', '–°C', '–°C', '–°C', '– hPa', '–%', '– km/h']);
+    expect(values('.aare')).toEqual(['–', '–', '–°C', '– m3/s']);
+  });
 });

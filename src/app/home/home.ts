@@ -7,6 +7,7 @@ import { Connection } from '../sbb/connection/connection';
 import { AareService } from '../services/aare.service';
 import { SbbService } from '../services/sbb.service';
 import { WeatherService } from '../services/weather.service';
+import { LoadError } from '../shared/load-error/load-error';
 import { ProgressSpinner } from '../shared/progress-spinner/progress-spinner';
 
 /** Legal pages hosted on the ScreamXY portal; linked from the Aare attribution line. */
@@ -20,7 +21,7 @@ const TICK_INTERVAL_MS = 1000;
 
 @Component({
   selector: 'app-home',
-  imports: [DatePipe, Connection, ProgressSpinner],
+  imports: [DatePipe, Connection, LoadError, ProgressSpinner],
   templateUrl: './home.html',
   styleUrl: './home.scss',
 })

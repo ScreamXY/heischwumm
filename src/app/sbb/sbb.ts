@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { debounceTime } from 'rxjs';
 
 import { SbbQuery, SbbService } from '../services/sbb.service';
+import { LoadError } from '../shared/load-error/load-error';
 import { ProgressSpinner } from '../shared/progress-spinner/progress-spinner';
 import { Connection } from './connection/connection';
 
@@ -11,7 +12,7 @@ const SEARCH_DEBOUNCE_MS = 500;
 
 @Component({
   selector: 'app-sbb',
-  imports: [FormsModule, Connection, ProgressSpinner],
+  imports: [FormsModule, Connection, LoadError, ProgressSpinner],
   templateUrl: './sbb.html',
   styleUrl: './sbb.scss',
 })
