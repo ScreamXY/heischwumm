@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 
 import { AARE_URL } from '../services/aare.service';
 import { CONNECTIONS_URL, SbbConnectionsResponse } from '../services/sbb.service';
@@ -39,7 +40,7 @@ describe('Home', () => {
     vi.setSystemTime(new Date(2026, 5, 10, 12, 55));
     await TestBed.configureTestingModule({
       imports: [Home],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
     }).compileComponents();
     httpMock = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(Home);
@@ -432,5 +433,13 @@ describe('Home', () => {
       expect(text).toContain('Neuladen fehlgeschlagen.');
       expect(text).toContain('12:55 Uhr');
     }
+  });
+
+  it('links to the connection search', () => {
+    fixture.detectChanges();
+    const link = (fixture.nativeElement as HTMLElement).querySelector('a.search-link');
+
+    expect(link?.getAttribute('href')).toBe('/sbb');
+    expect(link?.textContent).toBe('Andere Verbindung suchen');
   });
 });

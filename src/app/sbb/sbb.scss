@@ -12,6 +12,13 @@
   padding: 16px;
 }
 
+.back {
+  align-self: flex-start;
+  margin-bottom: 8px;
+  padding: 8px 0;
+  color: #074976;
+}
+
 label {
   display: grid;
   grid-template-columns: 3em 1fr;

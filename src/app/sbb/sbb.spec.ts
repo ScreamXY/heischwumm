@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 
 import { CONNECTIONS_URL } from '../services/sbb.service';
 import { Sbb } from './sbb';
@@ -13,7 +14,7 @@ describe('Sbb', () => {
     vi.useFakeTimers();
     await TestBed.configureTestingModule({
       imports: [Sbb],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
     }).compileComponents();
     httpMock = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(Sbb);
@@ -50,6 +51,14 @@ describe('Sbb', () => {
 
     TestBed.tick();
     httpMock.expectNone((req) => req.url === CONNECTIONS_URL);
+  });
+
+  it('links back to the dashboard', () => {
+    fixture.detectChanges();
+    const link = (fixture.nativeElement as HTMLElement).querySelector('a.back');
+
+    expect(link?.getAttribute('href')).toBe('/');
+    expect(link?.textContent).toBe('Zurück zur Übersicht');
   });
 
   it('searches connections after the debounce time and shows the result', async () => {

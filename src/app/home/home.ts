@@ -1,6 +1,7 @@
 import { DatePipe, DOCUMENT } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
 import { interval } from 'rxjs';
 
 import { Connection } from '../sbb/connection/connection';
@@ -21,7 +22,7 @@ const TICK_INTERVAL_MS = 1000;
 
 @Component({
   selector: 'app-home',
-  imports: [DatePipe, Connection, LoadStatus],
+  imports: [DatePipe, Connection, LoadStatus, RouterLink],
   templateUrl: './home.html',
   styleUrl: './home.scss',
 })

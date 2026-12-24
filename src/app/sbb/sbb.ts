@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { debounceTime } from 'rxjs';
 
 import { SbbQuery, SbbService } from '../services/sbb.service';
@@ -12,7 +13,7 @@ const SEARCH_DEBOUNCE_MS = 500;
 
 @Component({
   selector: 'app-sbb',
-  imports: [FormsModule, Connection, LoadError, ProgressSpinner],
+  imports: [FormsModule, Connection, LoadError, ProgressSpinner, RouterLink],
   templateUrl: './sbb.html',
   styleUrl: './sbb.scss',
 })
