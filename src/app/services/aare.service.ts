@@ -1,6 +1,7 @@
 import { httpResource } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 
+import { keepLastLoaded, Loaded, toLoaded } from '../shared/load-state';
 import { epochSecondsToMilliseconds } from '../shared/time';
 
 // Aare.guru API (https://aareguru.existenz.ch/): every value can be null at any time.
@@ -29,13 +30,16 @@ const APP_VERSION = '2.0.0';
 
 @Injectable({ providedIn: 'root' })
 export class AareService {
-  public readonly current = httpResource<AareInfo>(
+  public readonly current = httpResource<Loaded<AareInfo>>(
     () => ({
       url: AARE_URL,
       params: { city: CITY, app: APP_ID, version: APP_VERSION },
     }),
-    { parse: (raw) => toAareInfo(raw as AareGuruResponse) },
+    { parse: (raw) => toLoaded(toAareInfo(raw as AareGuruResponse)) },
   );
+
+  /** Lives here and not in the page, so the old data survives a visit to another page. */
+  public readonly state = keepLastLoaded(this.current);
 }
 
 function toAareInfo(response: AareGuruResponse): AareInfo {

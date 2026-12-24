@@ -36,6 +36,7 @@ describe('Home', () => {
 
   beforeEach(async () => {
     vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 5, 10, 12, 55));
     await TestBed.configureTestingModule({
       imports: [Home],
       providers: [provideHttpClient(), provideHttpClientTesting()],
@@ -86,6 +87,22 @@ describe('Home', () => {
       .expectOne((req) => req.url === CONNECTIONS_URL && req.params.get('to') === 'Muri bei Bern')
       .flush(connectionsResponse('Muri bei Bern'));
     await settle();
+  }
+
+  async function failAllRequests(): Promise<void> {
+    TestBed.tick();
+    const requests = httpMock.match(() => true);
+    expect(requests).toHaveLength(4);
+    requests.forEach((request) =>
+      request.flush('failed', { status: 500, statusText: 'Server Error' }),
+    );
+    await settle();
+  }
+
+  function alerts(): Element[] {
+    return Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('.container [role="alert"]'),
+    );
   }
 
   it('renders the title and the initial reload counter', () => {
@@ -258,14 +275,10 @@ describe('Home', () => {
 
   it('shows an error in every card when the requests fail and recovers on reload', async () => {
     fixture.detectChanges();
-    TestBed.tick();
-    httpMock
-      .match(() => true)
-      .forEach((request) => request.flush('failed', { status: 500, statusText: 'Server Error' }));
-    await settle();
+    await failAllRequests();
     const element = fixture.nativeElement as HTMLElement;
 
-    expect(element.querySelectorAll('.container [role="alert"]')).toHaveLength(4);
+    expect(alerts()).toHaveLength(4);
     expect(element.textContent).not.toContain('°C');
 
     element.querySelector<HTMLElement>('button.refresh')?.click();
@@ -286,5 +299,138 @@ describe('Home', () => {
 
     expect(values('.weather')).toEqual(['–', '–', '–°C', '–°C', '–°C', '– hPa', '–%', '– km/h']);
     expect(values('.aare')).toEqual(['–', '–', '–°C', '– m3/s']);
+  });
+
+  it('keeps the cards during a reload and only turns the reload icon', async () => {
+    fixture.detectChanges();
+    TestBed.tick();
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector('.refresh-icon.reloading')).toBeNull();
+    await flushAllRequests();
+
+    vi.advanceTimersByTime(300_000);
+    TestBed.tick();
+    fixture.detectChanges();
+
+    expect(element.querySelectorAll('app-progress-spinner')).toHaveLength(0);
+    expect(element.querySelectorAll('app-connection')).toHaveLength(2);
+    expect(element.textContent).toContain('14.27°C');
+    expect(element.textContent).toContain('16.1°C');
+    expect(element.textContent).not.toContain('Alte Daten');
+    expect(element.querySelector('.refresh-icon.reloading')).not.toBeNull();
+
+    await flushAllRequests();
+    expect(element.querySelector('.refresh-icon.reloading')).toBeNull();
+  });
+
+  it('keeps the old data with its time when a reload fails', async () => {
+    fixture.detectChanges();
+    await flushAllRequests();
+
+    vi.advanceTimersByTime(300_000);
+    await failAllRequests();
+    const element = fixture.nativeElement as HTMLElement;
+
+    expect(alerts()).toHaveLength(4);
+    for (const alert of alerts()) {
+      expect(alert.textContent).toContain('Neuladen fehlgeschlagen.');
+      expect(alert.textContent).toContain('12:55 Uhr');
+      expect(alert.textContent).toContain('10.06.2026');
+    }
+    expect(element.querySelectorAll('app-connection')).toHaveLength(2);
+    expect(element.textContent).toContain('16.1°C');
+
+    vi.advanceTimersByTime(300_000);
+    await flushAllRequests();
+    expect(alerts()).toHaveLength(0);
+  });
+
+  it('does not announce the same problem again on every reload', async () => {
+    fixture.detectChanges();
+    await flushAllRequests();
+    vi.advanceTimersByTime(300_000);
+    await failAllRequests();
+    const before = alerts();
+    const texts = before.map((alert) => alert.textContent);
+
+    vi.advanceTimersByTime(300_000);
+    TestBed.tick();
+    fixture.detectChanges();
+    expect(alerts()).toEqual(before);
+
+    await failAllRequests();
+    expect(alerts().every((alert, index) => alert === before[index])).toBe(true);
+    expect(alerts().map((alert) => alert.textContent)).toEqual(texts);
+  });
+
+  it('keeps the error during a reload when no data ever arrived', async () => {
+    fixture.detectChanges();
+    await failAllRequests();
+    const before = alerts();
+
+    vi.advanceTimersByTime(300_000);
+    TestBed.tick();
+    fixture.detectChanges();
+
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelectorAll('app-progress-spinner')).toHaveLength(0);
+    expect(alerts()).toHaveLength(4);
+    expect(alerts().every((alert, index) => alert === before[index])).toBe(true);
+  });
+
+  it('says that the data is old when a reload takes too long', async () => {
+    fixture.detectChanges();
+    await flushAllRequests();
+    const element = fixture.nativeElement as HTMLElement;
+
+    vi.advanceTimersByTime(360_000);
+    fixture.detectChanges();
+    expect(element.textContent).not.toContain('Alte Daten');
+
+    vi.advanceTimersByTime(1_000);
+    fixture.detectChanges();
+    expect(element.querySelectorAll('.notice')).toHaveLength(4);
+    expect(element.querySelector('.notice')?.textContent).toContain('12:55 Uhr');
+    expect(alerts()).toHaveLength(0);
+
+    await flushAllRequests();
+    expect(element.querySelectorAll('.notice')).toHaveLength(0);
+  });
+
+  it('loads all data again when the user comes back from another page', async () => {
+    fixture.detectChanges();
+    await flushAllRequests();
+    fixture.destroy();
+    vi.advanceTimersByTime(3_600_000);
+
+    fixture = TestBed.createComponent(Home);
+    fixture.detectChanges();
+    await flushAllRequests();
+    const text = (fixture.nativeElement as HTMLElement).textContent;
+    expect(text).toContain('16.1°C');
+    expect(text).not.toContain('Alte Daten');
+  });
+
+  it('keeps the old Aare and weather data on another page after a failed reload', async () => {
+    fixture.detectChanges();
+    await flushAllRequests();
+    vi.advanceTimersByTime(300_000);
+    await failAllRequests();
+    fixture.destroy();
+
+    fixture = TestBed.createComponent(Home);
+    fixture.detectChanges();
+    await failAllRequests();
+    const element = fixture.nativeElement as HTMLElement;
+    for (const [card, value] of [
+      ['.aare', '16.1°C'],
+      ['.weather', '14.27°C'],
+    ] as const) {
+      const text = element.querySelector(card)?.textContent;
+      expect(text).toContain(value);
+      expect(text).toContain('Neuladen fehlgeschlagen.');
+      expect(text).toContain('12:55 Uhr');
+    }
   });
 });

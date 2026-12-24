@@ -52,5 +52,6 @@ old `screamxy.github.io/#/sbb` bookmarks.
 
 ## Routes
 
-- `#/` — the dashboard (auto-reloads every 5 minutes)
+- `#/` — the dashboard (auto-reloads every 5 minutes). The old data stays visible during a
+  reload. If a reload fails or takes too long, each card says from what time its data is.
 - `#/sbb` — free connection search between any two stations

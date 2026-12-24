@@ -14,10 +14,14 @@
           <div class="cell-narrow">Gleis</div>
         </div>
       }
-      <div class="connection-row">
+      @let departed = hasDeparted(connection);
+      <div class="connection-row" [class.departed]="departed">
         <div class="cell-wide time">
           {{ connection.departure | date: 'HH:mm'
           }}<span class="delay"> {{ connection.departureDelay }}</span>
+          @if (departed) {
+            <div class="departed-label">abgefahren</div>
+          }
         </div>
         <div class="cell-narrow">{{ connection.departurePlatform }}</div>
         <div class="cell-wide time">

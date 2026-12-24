@@ -95,6 +95,34 @@ test('reloads the data automatically after five minutes', async ({ page }) => {
   await expect(page.locator('button.refresh')).toContainText(/5:00|4:5\d/);
 });
 
+test('keeps the old departures and says so when a reload fails', async ({ page }) => {
+  // One minute before the first departure of the mock data.
+  await page.clock.install({ time: 1781088900_000 });
+  await page.goto('/');
+  const thunCard = page.locator('.container.sbb').filter({ hasText: 'Thun' });
+  await expect(thunCard).toContainText(localTime(1781088960));
+  await expect(thunCard).not.toContainText('abgefahren');
+
+  await page.route('https://transport.opendata.ch/v1/connections*', (route) =>
+    route.fulfill({ status: 500 }),
+  );
+  await page.clock.runFor(302_000);
+
+  await expect(thunCard.getByRole('alert')).toContainText(
+    `Alte Daten von ${localTime(1781088900)} Uhr`,
+  );
+  await expect(page.locator('.container [role="alert"]')).toHaveCount(2);
+  await expect(page.locator('app-progress-spinner')).toHaveCount(0);
+  await expect(thunCard.locator('.departed')).toHaveCount(1);
+  await expect(thunCard.locator('.departed')).toContainText(localTime(1781088960));
+  await expect(thunCard).toContainText(localTime(1781090700));
+
+  // The dot of the line stays next to the Muri card, also when the Thun card gets higher.
+  const muriBox = await page.locator('.container.sbb').nth(1).boundingBox();
+  const dotBox = await page.locator('.line-dot-lower').boundingBox();
+  expect(Math.abs((dotBox?.y ?? 0) - (muriBox?.y ?? 0))).toBeLessThan(3);
+});
+
 test('shows spinners while the data is loading', async ({ page }) => {
   await page.route('https://transport.opendata.ch/v1/connections*', async (route) => {
     await new Promise((resolve) => setTimeout(resolve, 2_000));

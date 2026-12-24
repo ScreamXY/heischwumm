@@ -56,7 +56,7 @@ describe('WeatherService', () => {
     await TestBed.inject(ApplicationRef).whenStable();
 
     expect(service.weather.isLoading()).toBe(false);
-    expect(service.weather.value()).toEqual({
+    expect(service.weather.value()?.data).toEqual({
       name: 'Bern',
       description: 'Leichter Regen',
       icon: '10d',
@@ -81,8 +81,8 @@ describe('WeatherService', () => {
       });
     await TestBed.inject(ApplicationRef).whenStable();
 
-    expect(service.weather.value()?.icon).toBe('01n');
-    expect(service.weather.value()?.description).toBe('Klarer Himmel');
+    expect(service.weather.value()?.data.icon).toBe('01n');
+    expect(service.weather.value()?.data.description).toBe('Klarer Himmel');
   });
 
   it('maps unknown weather codes and missing values to empty/null', async () => {
@@ -95,7 +95,7 @@ describe('WeatherService', () => {
       });
     await TestBed.inject(ApplicationRef).whenStable();
 
-    expect(service.weather.value()).toEqual({
+    expect(service.weather.value()?.data).toEqual({
       name: 'Bern',
       description: '',
       icon: null,

@@ -95,6 +95,7 @@ describe('Connection', () => {
         toStation: 'Thun',
         departure: 1781088960000,
         departureDelay: '(+1)',
+        expectedDeparture: 1781089020000,
         departurePlatform: '1',
         arrival: 1781090280000,
         arrivalDelay: '',
@@ -105,11 +106,58 @@ describe('Connection', () => {
         toStation: 'Thun',
         departure: 1781090700000,
         departureDelay: '',
+        expectedDeparture: 1781090700000,
         departurePlatform: '1',
         arrival: 1781091960000,
         arrivalDelay: '',
         arrivalPlatform: '4',
       },
     ]);
+  });
+});
+
+describe('Connection with a fixed time', () => {
+  let fixture: ComponentFixture<Connection>;
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    // One second before 1781088960 and its delay of one minute.
+    vi.setSystemTime(1781089019_000);
+    fixture = TestBed.createComponent(Connection);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  function departedRows(): string[] {
+    fixture.detectChanges();
+    return Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('.connection-row.departed'),
+    ).map((row) => row.textContent ?? '');
+  }
+
+  it('marks a departure as gone once its time and its delay have passed', () => {
+    fixture.componentRef.setInput('connectionData', CONNECTIONS);
+    expect(departedRows()).toHaveLength(0);
+
+    vi.advanceTimersByTime(1_000);
+    const rows = departedRows();
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toContain(time(1781088960));
+    expect(rows[0]).toContain('abgefahren');
+
+    vi.advanceTimersByTime(1_800_000);
+    expect(departedRows()).toHaveLength(2);
+  });
+
+  it('does not mark a connection without a departure time', () => {
+    fixture.componentRef.setInput('connectionData', {
+      connections: CONNECTIONS.connections.map((connection) => ({
+        ...connection,
+        from: { ...connection.from, departureTimestamp: null },
+      })),
+    });
+    expect(departedRows()).toHaveLength(0);
   });
 });

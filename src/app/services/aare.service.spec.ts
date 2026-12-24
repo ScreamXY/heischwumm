@@ -33,7 +33,7 @@ describe('AareService', () => {
     request.flush({ aare: { timestamp: 1781088000, temperature: 16.1, flow: 146 } });
     await TestBed.inject(ApplicationRef).whenStable();
 
-    expect(service.current.value()).toEqual({
+    expect(service.current.value()?.data).toEqual({
       timestamp: 1781088000000,
       temperature: 16.1,
       flow: 146,
@@ -47,7 +47,7 @@ describe('AareService', () => {
     request.flush({});
     await TestBed.inject(ApplicationRef).whenStable();
 
-    expect(service.current.value()).toEqual({
+    expect(service.current.value()?.data).toEqual({
       timestamp: null,
       temperature: null,
       flow: null,

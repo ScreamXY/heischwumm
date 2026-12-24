@@ -1,7 +1,12 @@
 <div class="header">
   <h1 class="title">Heischwumm</h1>
   <button class="refresh" type="button" (click)="reload()">
-    <svg class="refresh-icon" viewBox="0 0 24 24" aria-hidden="true">
+    <svg
+      class="refresh-icon"
+      [class.reloading]="isReloading()"
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+    >
       <path
         fill="currentColor"
         d="M12 6v3l4-4-4-4v3c-4.42 0-8 3.58-8 8 0 1.57.46 3.03 1.24 4.26L6.7 14.8c-.45-.83-.7-1.79-.7-2.8 0-3.31 2.69-6 6-6zm6.76 1.74L17.3 9.2c.44.84.7 1.79.7 2.8 0 3.31-2.69 6-6 6v-3l-4 4 4 4v-3c4.42 0 8-3.58 8-8 0-1.57-.46-3.03-1.24-4.26z"
@@ -15,30 +20,28 @@
   <div class="board-column">
     <div class="container sbb">
       <h2>Thun</h2>
-      @if (thun.isLoading()) {
-        <app-progress-spinner />
-      } @else if (thun.hasValue()) {
-        <app-connection [connectionData]="thun.value()" />
-      } @else if (thun.error()) {
-        <app-load-error />
+      <app-load-status [state]="thun()" />
+      @if (thun().loaded; as loaded) {
+        <app-connection [connectionData]="loaded.data" />
       }
     </div>
 
     <div class="container sbb">
+      <div class="line">
+        <div class="line-dot-lower"></div>
+        <div class="line-lower"></div>
+      </div>
       <h2>Muri</h2>
-      @if (muri.isLoading()) {
-        <app-progress-spinner />
-      } @else if (muri.hasValue()) {
-        <app-connection [connectionData]="muri.value()" />
-      } @else if (muri.error()) {
-        <app-load-error />
+      <app-load-status [state]="muri()" />
+      @if (muri().loaded; as loaded) {
+        <app-connection [connectionData]="loaded.data" />
       }
     </div>
   </div>
 
   <div class="board-column board-column-right">
     <div class="container weather">
-      @let weatherInfo = weather.hasValue() ? weather.value() : null;
+      @let weatherInfo = weather().loaded?.data;
       <h2>Luft {{ weatherInfo?.name }}</h2>
       @if (weatherInfo?.description; as description) {
         <p class="weather-description">{{ description }}</p>
@@ -50,9 +53,8 @@
           [alt]="weatherInfo?.description"
         />
       }
-      @if (weather.isLoading()) {
-        <app-progress-spinner />
-      } @else if (weatherInfo) {
+      <app-load-status [state]="weather()" />
+      @if (weatherInfo) {
         <div class="data-row">
           <div class="data-labels">
             <div>Sonnenaufgang:</div>
@@ -75,8 +77,6 @@
             <div>{{ weatherInfo.windSpeed ?? '–' }} km/h</div>
           </div>
         </div>
-      } @else if (weather.error()) {
-        <app-load-error />
       }
       <div class="attribution">
         Daten:
@@ -86,10 +86,8 @@
 
     <div class="container aare">
       <h2>Wasser Aare</h2>
-      @if (aare.isLoading()) {
-        <app-progress-spinner />
-      } @else if (aare.hasValue()) {
-        @let aareInfo = aare.value();
+      <app-load-status [state]="aare()" />
+      @if (aare().loaded?.data; as aareInfo) {
         <div class="data-row">
           <div class="data-labels">
             <div>Datum:</div>
@@ -104,8 +102,6 @@
             <div>{{ aareInfo.flow ?? '–' }} m<sup>3</sup>/s</div>
           </div>
         </div>
-      } @else if (aare.error()) {
-        <app-load-error />
       }
       <div class="attribution">
         Daten:
@@ -124,6 +120,4 @@
   <div class="line-upper"></div>
   <div class="line-dot-upper"></div>
   <div class="line-middle"></div>
-  <div class="line-dot-lower"></div>
-  <div class="line-lower"></div>
 </div>

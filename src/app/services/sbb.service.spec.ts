@@ -58,7 +58,7 @@ describe('SbbService', () => {
     request.flush(CONNECTIONS_RESPONSE);
     await TestBed.inject(ApplicationRef).whenStable();
 
-    expect(resource.value()).toEqual(CONNECTIONS_RESPONSE);
+    expect(resource.value()?.data).toEqual(CONNECTIONS_RESPONSE);
   });
 
   it('does not request anything while the query is null', () => {

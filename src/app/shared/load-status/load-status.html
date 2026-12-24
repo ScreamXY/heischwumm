@@ -1,0 +1,14 @@
+@let loaded = state().loaded;
+@let since = loaded?.loadedAt | date: "HH:mm 'Uhr', dd.MM.yyyy";
+@if (loaded && state().failed) {
+  <p class="notice" role="alert">
+    <strong>Neuladen fehlgeschlagen.</strong>
+    Alte Daten von {{ since }}.
+  </p>
+} @else if (loaded && isOld()) {
+  <p class="notice"><strong>Alte Daten</strong> von {{ since }}. Neue Daten werden geladen.</p>
+} @else if (state().failed) {
+  <app-load-error />
+} @else if (!loaded) {
+  <app-progress-spinner />
+}

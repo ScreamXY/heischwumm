@@ -1,3 +1,6 @@
+/** How often the dashboard loads its data again. */
+export const RELOAD_INTERVAL_SECONDS = 300;
+
 /**
  * Converts epoch seconds (as delivered by all the APIs the app consumes) to
  * epoch milliseconds, keeping null for missing values.

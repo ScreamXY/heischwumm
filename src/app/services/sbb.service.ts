@@ -1,6 +1,8 @@
 import { httpResource, HttpResourceRef } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 
+import { Loaded, toLoaded } from '../shared/load-state';
+
 // Swiss public transport API (https://transport.opendata.ch/). Note that the
 // official SBB data portal (https://data.sbb.ch/) offers no journey-planner
 // API — its real-time dataset only covers the previous day and SBB-operated
@@ -46,21 +48,24 @@ export class SbbService {
    */
   public connections(
     query: () => SbbQuery | null,
-  ): HttpResourceRef<SbbConnectionsResponse | undefined> {
-    return httpResource<SbbConnectionsResponse>(() => {
-      const params = query();
-      if (!params) {
-        return undefined;
-      }
-      return {
-        url: CONNECTIONS_URL,
-        params: {
-          from: params.from,
-          to: params.to,
-          limit: CONNECTION_LIMIT,
-          page: CONNECTION_PAGE,
-        },
-      };
-    });
+  ): HttpResourceRef<Loaded<SbbConnectionsResponse> | undefined> {
+    return httpResource<Loaded<SbbConnectionsResponse>>(
+      () => {
+        const params = query();
+        if (!params) {
+          return undefined;
+        }
+        return {
+          url: CONNECTIONS_URL,
+          params: {
+            from: params.from,
+            to: params.to,
+            limit: CONNECTION_LIMIT,
+            page: CONNECTION_PAGE,
+          },
+        };
+      },
+      { parse: (raw) => toLoaded(raw as SbbConnectionsResponse) },
+    );
   }
 }

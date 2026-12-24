@@ -1,6 +1,7 @@
 import { httpResource } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 
+import { keepLastLoaded, Loaded, toLoaded } from '../shared/load-state';
 import { epochSecondsToMilliseconds } from '../shared/time';
 
 // Open-Meteo forecast API (https://open-meteo.com/): free for non-commercial
@@ -113,7 +114,7 @@ const WEATHER_ICONS: Record<number, string> = {
 
 @Injectable({ providedIn: 'root' })
 export class WeatherService {
-  public readonly weather = httpResource<WeatherInfo>(
+  public readonly weather = httpResource<Loaded<WeatherInfo>>(
     () => ({
       url: FORECAST_URL,
       params: {
@@ -127,8 +128,11 @@ export class WeatherService {
         forecast_days: 1,
       },
     }),
-    { parse: (raw) => toWeatherInfo(raw as OpenMeteoResponse) },
+    { parse: (raw) => toLoaded(toWeatherInfo(raw as OpenMeteoResponse)) },
   );
+
+  /** Lives here and not in the page, so the old data survives a visit to another page. */
+  public readonly state = keepLastLoaded(this.weather);
 }
 
 function toWeatherInfo(response: OpenMeteoResponse): WeatherInfo {
